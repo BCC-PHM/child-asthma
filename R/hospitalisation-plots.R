@@ -221,7 +221,7 @@ ggsave("output/child_asthma_hosp_eth_23to25.png", eth_plt,
        width = 9, height = 9)
 
 ################################################################################
-#                                  Map                                         #
+#                               Map by ward                                    #
 ################################################################################
 
 ward_data <- df %>%
@@ -278,3 +278,16 @@ save_map(
   rate_map,
   save_name = "output/child_asthma_hosp_map_23to25.png"
 )
+
+################################################################################
+#                                Save data                                     #
+################################################################################
+
+output <- list(
+  "Age" = age_data,
+  "Ethnicity" = eth_data,
+  "IMD" = imd_data,
+  "Ward" = ward_data
+)
+
+writexl::write_xlsx(output, "output/child_asthma_hosp_data_23to25.xlsx")
