@@ -12,7 +12,7 @@ source("R/config.R")
 ################################################################################
 
 workbook <- loadWorkbook(data_path, password = data_password)
-df <- readWorksheet(workbook, 3) 
+df <- readWorksheet(workbook, "hospital-admissions") 
 
 lsoa_to_ward <- readxl::read_excel("data/lsoa21-lookup.xlsx") %>%
   rename(
@@ -26,7 +26,7 @@ wb_rate <- df %>%
   filter(
     Child_Age != "20+",
     Ethnicity == "White British"
-    ) %>%
+  ) %>%
   summarise(
     Hospital_Admissions = sum(Hospital_Admissions),
     TotalPopulation = sum(TotalPopulation),
@@ -66,16 +66,16 @@ imd_data <- df %>%
 imd_plt <- imd_data %>%
   ggplot(
     aes(x = IMD_Quintile, y = value)
-    ) +
+  ) +
   geom_col(fill = bcc_cols("purple")) +
   geom_errorbar(aes(ymin = lowercl, ymax = uppercl), 
                 width = 0.5) +
   theme_bcc() +
   labs(
-    title = " Birmingham Child Asthma Hospital Admission Rate (2023/25)",
+    title = "Emergency Child Asthma Hospital Admission Rate (2023/25)",
     y = "Rate per 100,000 persons (0 to 19 years)",
     x = "Index of Multiple Deprivation Quintile",
-    caption = "Source: BSol ICB SUS Data"
+    caption = "Source: BSol ICB SUS Data (ICD-10: J45 & J46)"
   ) +
   scale_x_continuous(
     breaks = 1:5,
@@ -90,7 +90,7 @@ imd_plt <- imd_data %>%
 
 imd_plt
 
-ggsave("output/child_asthma_hosp_imd_23to25.png", imd_plt,
+ggsave("output/hospital/child_asthma_hosp_imd_23to25.png", imd_plt,
        width = 9, height = 6)
 
 ################################################################################
@@ -123,10 +123,10 @@ age_plt <- age_data %>%
                 width = 0.5) +
   theme_bcc() +
   labs(
-    title = " Birmingham Asthma Hospital Admission Rate (2023/25)",
+    title = "Emergency Asthma Hospital Admission Rate (2023/25)",
     y = "Rate per 100,000 persons",
     x = "Patient Age (Years)",
-    caption = "Source: BSol ICB SUS Data"
+    caption = "Source: BSol ICB SUS Data (ICD-10: J45 & J46)"
   ) +
   scale_x_discrete(
     limits = c("0 to 4", "5 to 9", "10 to 15", "16 to 19", "20+")
@@ -140,7 +140,7 @@ age_plt <- age_data %>%
 
 age_plt
 
-ggsave("output/child_asthma_hosp_age_23to25.png", age_plt,
+ggsave("output/hospital/child_asthma_hosp_age_23to25.png", age_plt,
        width = 9, height = 6)
 
 
@@ -173,8 +173,10 @@ eth_data <- df %>%
     n = PersonYears,
     multiplier = 100000
   ) %>%
+  arrange(value) %>%
   mutate(
-    Age = "0-19 years"
+    Age = "0-19 years",
+    Ethnicity = factor(Ethnicity, levels = Ethnicity)
   )
 
 
@@ -186,7 +188,7 @@ eth_plt <- eth_data %>%
       lowercl > wb_rate[["uppercl"]] ~ "Significantly higher",
       TRUE ~ "No significant difference"
     )
-    ) %>%
+  ) %>%
   ggplot(
     aes(y = Ethnicity, x = value, fill = Difference)
   ) +
@@ -195,10 +197,10 @@ eth_plt <- eth_data %>%
                 width = 0.5) +
   theme_bcc() +
   labs(
-    title = " Birmingham Child Asthma Hospital Admission Rate (2023/25)",
+    title = "Emergency Child Asthma Hospital Admission Rate (2023/25)",
     x = "Rate per 100,000 persons (0 to 19 years)",
     y = "",
-    caption = "Source: BSol ICB SUS Data\n*Statistical comparator group"
+    caption = "Source: BSol ICB SUS Data (ICD-10: J45 & J46)\n*Statistical comparator group"
   ) +
   scale_x_continuous(
     expand = c(0, 0)
@@ -217,7 +219,7 @@ eth_plt <- eth_data %>%
 
 eth_plt
 
-ggsave("output/child_asthma_hosp_eth_23to25.png", eth_plt,
+ggsave("output/hospital/child_asthma_hosp_eth_23to25.png", eth_plt,
        width = 9, height = 9)
 
 ################################################################################
@@ -246,14 +248,9 @@ ward_data <- df %>%
     value = case_when(
       Hospital_Admissions < 5 ~ NA,
       TRUE ~ Hospital_Admissions
-    ),
-    Difference = case_when(
-      uppercl < brum_rate[["lowercl"]] ~ "Significantly lower",
-      lowercl > brum_rate[["uppercl"]] ~ "Significantly higher",
-      TRUE ~ "No significant difference"
     )
   ) 
-  
+
 
 rate_map <- plot_map(
   ward_data,
@@ -264,19 +261,19 @@ rate_map <- plot_map(
   fill_title = "Rate per 100,000 persons (0 to 19 years)",
   palette = bcc_pal(reverse = T)(10),
   style = "cont"
-  ) +
+) +
   tmap::tm_layout(
     scale = 0.7,
     legend.bg.alpha = 0,
   ) +
   tmap::tm_title(
-    text = "Birmingham Child Asthma Hospital Admission Rate (2023/25)",
+    text = "Emergency Child Asthma Hospital Admission Rate (2023/25)",
     size = 1.2
   )
 
 save_map(
   rate_map,
-  save_name = "output/child_asthma_hosp_map_23to25.png"
+  save_name = "output/hospital/child_asthma_hosp_map_23to25.png"
 )
 
 ################################################################################
@@ -290,4 +287,4 @@ output <- list(
   "Ward" = ward_data
 )
 
-writexl::write_xlsx(output, "output/child_asthma_hosp_data_23to25.xlsx")
+writexl::write_xlsx(output, "output/hospital/child_asthma_hosp_data_23to25.xlsx")
