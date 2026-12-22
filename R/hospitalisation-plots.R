@@ -247,7 +247,7 @@ ward_data <- df %>%
   mutate(
     value = case_when(
       Hospital_Admissions < 5 ~ NA,
-      TRUE ~ Hospital_Admissions
+      TRUE ~ value
     )
   ) 
 
@@ -265,10 +265,13 @@ rate_map <- plot_map(
   tmap::tm_layout(
     scale = 0.7,
     legend.bg.alpha = 0,
+    text.fontfamily = "Verdana"
   ) +
   tmap::tm_title(
-    text = "Emergency Child Asthma Hospital Admission Rate (2023/25)",
-    size = 1.2
+    text = "Emergency Child Asthma Hospital Admission\nRate (2023/25)",
+    size = 1.2,
+    color = bcc_cols("black"),
+    fontface = 2
   )
 
 save_map(

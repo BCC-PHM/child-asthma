@@ -247,7 +247,7 @@ eth_plt <- eth_data %>%
     limits = stringr::str_wrap(rev(unique(eth_data$Ethnicity)), 20)
   ) +
   theme(
-    plot.title = element_text(size = 16, hjust = 1.3),
+    plot.title = element_text(size = 16, hjust = -.5),
     legend.position = "top"
   ) +
   scale_fill_manual(
@@ -285,7 +285,7 @@ ward_data <- df %>%
   mutate(
     value = case_when(
       Num_Uncontrolled < 5 ~ NA,
-      TRUE ~ Num_Uncontrolled
+      TRUE ~ value
     )
   ) 
 
@@ -303,10 +303,13 @@ rate_map <- plot_map(
   tmap::tm_layout(
     scale = 0.7,
     legend.bg.alpha = 0,
+    text.fontfamily = "Verdana"
   ) +
   tmap::tm_title(
     text = "Children with Uncontrolled Asthma (2025)",
-    size = 1.2
+    size = 1.2,
+    color = bcc_cols("black"),
+    fontface = 2
   )
 
 save_map(

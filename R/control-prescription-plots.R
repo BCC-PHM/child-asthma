@@ -209,7 +209,7 @@ eth_plt <- eth_data %>%
     limits = stringr::str_wrap(rev(unique(eth_data$Ethnicity)), 20)
   ) +
   theme(
-    plot.title = element_text(size = 16, hjust = 1.3),
+    plot.title = element_text(size = 16, hjust = -1),
     legend.position = "top"
   ) +
   scale_fill_manual(
@@ -247,7 +247,7 @@ ward_data <- df %>%
   mutate(
     value = case_when(
       Control_Inhaler < 5 ~ NA,
-      TRUE ~ Control_Inhaler
+      TRUE ~ value
     )
   ) 
   
@@ -259,16 +259,19 @@ rate_map <- plot_map(
   area_name = "Birmingham",
   textNA = NA,
   fill_title = "Percentage of Children (0 to 19 years)",
-  palette = bcc_pal(reverse = T)(10),
+  palette = bcc_pal(reverse = T)(100),
   style = "cont"
   ) +
   tmap::tm_layout(
     scale = 0.7,
     legend.bg.alpha = 0,
+    text.fontfamily = "Verdana"
   ) +
   tmap::tm_title(
     text = "Childen Prescribed a Control Inhaler (2023/25)",
-    size = 1.2
+    size = 1.2,
+    color = bcc_cols("black"),
+    fontface = 2
   )
 
 save_map(
