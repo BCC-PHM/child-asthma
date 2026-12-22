@@ -1,34 +1,37 @@
-
-WITH 
-
 /* -------------------------------------------------------------------------
    Identify patients who were admitted to hospital with asthma (ICD-10: J45)
-   during 2023-2025.
+   or Status asthmaticus (ICD-10: J46) during 2023-2025.
 
-   The MAX(CASE...) approach creates one row per patient, with:
-       1    = patient received that type of inhaler
-       NULL = patient did not receive that type of inhaler
-
-   Only prescriptions for patients registered to a Birmingham LSOA are included.
+   Only including:
+	 - Cases where J45 or J46 is the primary dignosis
+	 - One count per admission
+	 - Emergency admissions
 ---------------------------------------------------------------------------*/
 
+WITH 
 patient_list AS (
-    SELECT
+    SELECT	
         NHSNumber,
-		1 AS Hospital_Admissions
+		COUNT(DISTINCT B.DominantEpisodeId) AS Hospital_Admissions
     FROM 
         [EAT_Reporting_BSOL].[SUS].[VwInpatientEpisodesDiagnosisRelational] AS A
     INNER JOIN 
         [EAT_Reporting_BSOL].[SUS].[VwInpatientEpisodes] AS B
         ON A.[EpisodeId] = B.[EpisodeId]
     WHERE 
-        -- Asthma Diagnosis code J45 
-        A.[DiagnosisCode] LIKE 'J45%'
+        -- J45 (Asthma) and J46 (Status asthmaticus) and R06 (Wheezing)
+        (
+			A.[DiagnosisCode] LIKE 'J45%' 
+			OR A.[DiagnosisCode] LIKE 'J46%' 
+			OR A.[DiagnosisCode] LIKE  'R062%'
+			) 
         -- First reason for admission
         AND A.[DiagnosisOrder] = 1
-        -- 2025
+        -- 2023 to 2025
         AND B.[AdmissionDate] >= '2023-01-01'
         AND B.[AdmissionDate] < '2026-01-01'
+		-- Emergency only
+		AND AdmissionMethodCode LIKE '2%'
 	GROUP BY NHSNumber
 	),
 
